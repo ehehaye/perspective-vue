@@ -28,6 +28,8 @@
 │   │       ├── viewer-charts/   # perspective-viewer-charts.js
 │   │       └── viewer-datagrid/ # perspective-viewer-datagrid.js
 │   └── index.html
+├── scripts/
+│   └── sync.js                   # 从 node_modules 同步 Perspective 运行时资源到 public/libs
 ├── src/
 │   ├── components/
 │   │   └── PerspectiveWrapper.vue   # 核心组件：加载模块、加载 Arrow、绑定 viewer
@@ -78,6 +80,26 @@ const CDN_PREFIX = `${process.env.BASE_URL}libs`;
 ```
 
 样式通过 [src/utils/index.js](src/utils/index.js) 中的 `importStyle` 动态注入 `pro.css` 与 `intl/custom.css`。
+
+#### 同步 `public/libs`（NPM 资源）
+
+`public/libs/@perspective-dev` 下的运行时文件由脚本从 `node_modules` 中已安装的 `@perspective-dev/*` 包复制而来，不再手工拷贝。版本锁定在 `package.json` 的 `devDependencies`（精确版本）与 `pnpm-lock.yaml` 中：
+
+```bash
+# 重新同步（默认关闭 source map：去掉 JS 末尾的 sourceMappingURL 注释，避免 devtools 请求不存在的 .map）
+pnpm run sync
+
+# 启用 source map：保留 sourceMappingURL 注释并复制对应的 .js.map 文件，便于调试 Perspective 源码
+pnpm run sync:sourcemap
+
+# 升级到指定版本
+pnpm add -D -E @perspective-dev/client@5.13.1 @perspective-dev/server@5.13.1 \
+  @perspective-dev/viewer@5.13.1 @perspective-dev/viewer-charts@5.13.1 \
+  @perspective-dev/viewer-datagrid@5.13.1
+pnpm run sync
+```
+
+脚本只复制运行时需要的文件（`viewer/dist/css/intl/custom.css`、`en.css` 为项目自定义文案，不在同步范围内）。
 
 ### 2. 数据加载
 
