@@ -8,6 +8,7 @@
 
 <script>
 import { importStyle } from "@/utils/index.js";
+import { assertEnvironment } from "@/utils/environment.js";
 import LoadingOverlay from "./LoadingOverlay.vue";
 
 const CDN_PREFIX =
@@ -57,6 +58,8 @@ export default {
       this.loading = true;
       this.error = null;
       try {
+        assertEnvironment();
+
         const [perspective, buf] = await Promise.all([
           this.loadPerspectiveModules(),
           this.loadBuffer(),
